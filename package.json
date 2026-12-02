@@ -21,10 +21,10 @@
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/nff747/edge-uuidv7.git"
+    "url": "git+https://github.com/n1khy/edge-uuidv7.git"
   },
   "bugs": {
-    "url": "https://github.com/nff747/edge-uuidv7/issues"
+    "url": "https://github.com/n1khy/edge-uuidv7/issues"
   },
   "homepage": "https://lunarparadox.com",
   "devDependencies": {

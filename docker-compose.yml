@@ -1,6 +1,0 @@
-services:
-  edge-uuidv7:
-    build: .
-    container_name: edge-uuidv7-dev
-    volumes:
-      - .:/app

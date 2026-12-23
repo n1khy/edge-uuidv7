@@ -1,23 +1,54 @@
-# Edge UUIDv7
+# edge-uuidv7
 
-[![Lunar Paradox](https://img.shields.io/badge/Organization-Lunar_Paradox-0a0e1a?style=for-the-badge&logo=probot&logoColor=d7b886)](https://lunarparadox.com)
+Zero-dependency RFC 9562 UUIDv7 generator for edge runtimes, browsers, and Node.js.
 
-A small UUIDv7 generator using Web Crypto. Within one loaded module instance, IDs are ordered across calls, including when the system clock moves backwards. Separate processes, workers or module instances do not coordinate their sequences, so global ordering is not guaranteed. UUIDs are not access tokens or a replacement for authorization.
+## Install
+
+```bash
+npm install edge-uuidv7
+```
+
+## Usage
 
 ```ts
-import { uuidv7, uuidv7Buffer, extractTimestamp } from 'edge-uuidv7';
+import { uuidv7, uuidv7Buffer, extractTimestamp, isValidUUIDv7 } from 'edge-uuidv7';
+
+// Generate a monotonic UUIDv7 string
 const id = uuidv7();
-const timestamp = extractTimestamp(id);
+// => "01941234-5678-7abc-8def-0123456789ab"
+
+// Validate format and extract the embedded Unix epoch timestamp (ms)
+isValidUUIDv7(id);    // => true
+extractTimestamp(id); // => 1735472100984
+
+// Write directly into an existing buffer (>= 16 bytes) to avoid allocating the output buffer
 const bytes = new Uint8Array(16);
 uuidv7Buffer(bytes);
 ```
 
-A runtime with `crypto.getRandomValues` is required. Passing a buffer of at least 16 bytes avoids allocating the output buffer; generating a string and maintaining internal state still involve allocations. The embedded timestamp may be ahead of the wall clock after a clock rollback.
+## API
 
-Build and test with `npm install`, `npm run build`, and `npm test`. Runtime compatibility and performance should be measured on your target devices.
+- `uuidv7(): string` — Returns a lowercase 36-character RFC 9562 UUIDv7 string.
+- `uuidv7Buffer(buffer?: Uint8Array): Uint8Array` — Writes a 16-byte UUIDv7 into `buffer` (or a new `Uint8Array(16)` if omitted) and returns it. Throws `RangeError` if `buffer.length < 16`.
+- `extractTimestamp(uuid: string): number` — Returns the embedded 48-bit Unix epoch timestamp in milliseconds. Throws if `uuid` is not a valid UUIDv7 string.
+- `isValidUUIDv7(uuid: string): boolean` — Returns `true` if `uuid` matches RFC 9562 UUIDv7 format (case-insensitive).
 
-[Apache License 2.0](LICENSE).
+## Guarantees & Limits
 
----
+- **Runtime requirement:** Requires Web Crypto (`crypto.getRandomValues`). Works in Node.js >= 20, Cloudflare Workers, Deno, Bun, and modern browsers.
+- **Monotonicity:** Within a single loaded module instance, generated IDs are strictly ordered across calls, including when `Date.now()` moves backwards (the embedded logical timestamp stays at the high-water mark until wall time catches up).
+- **No cross-isolate coordination:** Separate processes, workers, or module instances do not share sequence state, so global cross-node ordering is not guaranteed.
+- **Not a secret:** UUIDv7 embeds a timestamp and is not a replacement for cryptographic tokens or authorization.
+- **Buffer reuse:** Passing a `Uint8Array` of at least 16 bytes to `uuidv7Buffer` avoids allocating the output buffer; string generation and internal BigInt sequence state still involve small allocations.
 
-*A component of the [Lunar Paradox](https://lunarparadox.com) applied systems & graphics laboratory. Engineered by n1khy.*
+## Development
+
+```bash
+npm install
+npm test
+npm run build
+```
+
+## License
+
+[Apache-2.0](LICENSE) — © 2026 Lunar Paradox (n1khy)

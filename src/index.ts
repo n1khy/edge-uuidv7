@@ -10,10 +10,12 @@ let lastTimestamp = -1;
 let seqA = 0;
 let seqB = 0n;
 
-let _crypto: Crypto | any = typeof crypto !== 'undefined' ? crypto : undefined;
+const UUID_V7_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+const _crypto: Crypto | undefined = typeof crypto !== 'undefined' ? crypto : undefined;
 
 export function uuidv7Buffer(buffer?: Uint8Array): Uint8Array {
-  if (!_crypto) {
+  if (!_crypto || typeof _crypto.getRandomValues !== 'function') {
     throw new Error('A Web Crypto implementation is required');
   }
   if (buffer && buffer.length < 16) throw new RangeError('UUID buffer must contain at least 16 bytes');
@@ -116,6 +118,5 @@ export function extractTimestamp(uuid: string): number {
  * Validates whether a UUID string conforms to standard RFC 9562 UUIDv7 format.
  */
 export function isValidUUIDv7(uuid: string): boolean {
-  const pattern = /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-  return pattern.test(uuid);
+  return UUID_V7_REGEX.test(uuid);
 }
